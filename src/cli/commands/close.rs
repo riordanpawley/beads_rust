@@ -311,26 +311,24 @@ pub fn execute_with_args(
             let json = serde_json::to_string_pretty(&closed_issues)?;
             println!("{json}");
         }
+    } else if closed_issues.is_empty() && skipped_issues.is_empty() {
+        ctx.info("No issues to close.");
     } else {
-        if closed_issues.is_empty() && skipped_issues.is_empty() {
-            ctx.info("No issues to close.");
-        } else {
-            for closed in &closed_issues {
-                let mut msg = format!("Closed {}: {}", closed.id, closed.title);
-                if let Some(reason) = &closed.close_reason {
-                    msg.push_str(&format!(" ({reason})"));
-                }
-                ctx.success(&msg);
+        for closed in &closed_issues {
+            let mut msg = format!("Closed {}: {}", closed.id, closed.title);
+            if let Some(reason) = &closed.close_reason {
+                msg.push_str(&format!(" ({reason})"));
             }
-            for skipped in &skipped_issues {
-                ctx.warning(&format!("Skipped {}: {}", skipped.id, skipped.reason));
-            }
-            if !unblocked_issues.is_empty() {
-                ctx.newline();
-                ctx.info(&format!("Unblocked {} issue(s):", unblocked_issues.len()));
-                for issue in &unblocked_issues {
-                    ctx.print(&format!("  {}: {}", issue.id, issue.title));
-                }
+            ctx.success(&msg);
+        }
+        for skipped in &skipped_issues {
+            ctx.warning(&format!("Skipped {}: {}", skipped.id, skipped.reason));
+        }
+        if !unblocked_issues.is_empty() {
+            ctx.newline();
+            ctx.info(&format!("Unblocked {} issue(s):", unblocked_issues.len()));
+            for issue in &unblocked_issues {
+                ctx.print(&format!("  {}: {}", issue.id, issue.title));
             }
         }
     }
